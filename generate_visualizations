@@ -1,0 +1,119 @@
+"""
+Generate All Visualizations
+Converts the Jupyter notebook to Python and runs it to generate all visualizations
+"""
+
+import os
+import sys
+import json
+
+def convert_and_run_notebook():
+    """Convert notebook to Python script and execute it"""
+    print("="*70)
+    print("Generating Visualizations from Notebook")
+    print("="*70)
+    
+    notebook_path = 'notebooks/SafeLink_EDA_and_Results.ipynb'
+    output_script = 'notebooks/eda_script.py'
+    
+    if not os.path.exists(notebook_path):
+        print(f"❌ Notebook not found at: {notebook_path}")
+        return False
+    
+    try:
+        # Read notebook
+        print(f"\n📖 Reading notebook: {notebook_path}")
+        with open(notebook_path, 'r', encoding='utf-8') as f:
+            notebook = json.load(f)
+        
+        # Extract code cells
+        print("📝 Extracting code cells...")
+        code_cells = []
+        for cell in notebook['cells']:
+            if cell['cell_type'] == 'code':
+                code = ''.join(cell['source'])
+                # Skip cells with certain patterns
+                if not any(skip in code for skip in ['get_ipython', '%matplotlib', '%%']):
+                    code_cells.append(code)
+        
+        # Write to Python script
+        print(f"💾 Writing Python script: {output_script}")
+        with open(output_script, 'w', encoding='utf-8') as f:
+            f.write("# Auto-generated from Jupyter notebook\n")
+            f.write("# This script generates all visualizations\n\n")
+            f.write("import warnings\n")
+            f.write("warnings.filterwarnings('ignore')\n\n")
+            for i, code in enumerate(code_cells):
+                f.write(f"\n# Cell {i+1}\n")
+                f.write(code)
+                f.write("\n\n")
+        
+        # Execute the script
+        print("\n🚀 Executing script to generate visualizations...")
+        print("This may take 2-3 minutes...\n")
+        
+        import subprocess
+        result = subprocess.run([sys.executable, output_script], 
+                              capture_output=True, text=True)
+        
+        if result.returncode == 0:
+            print("✅ All visualizations generated successfully!")
+            print("\n📁 Check the 'models/' folder for generated images:")
+            print("  • class_distribution.png")
+            print("  • feature_distributions.png")
+            print("  • correlation_heatmap.png")
+            print("  • target_correlation.png")
+            print("  • feature_boxplots.png")
+            print("  • model_comparison.png")
+            print("  • all_confusion_matrices.png")
+            print("  • roc_curves_comparison.png")
+            print("  • feature_importance_comparison.png")
+            return True
+        else:
+            print("❌ Error executing script:")
+            print(result.stderr)
+            return False
+            
+    except Exception as e:
+        print(f"❌ Error: {str(e)}")
+        return False
+    finally:
+        # Clean up
+        if os.path.exists(output_script):
+            os.remove(output_script)
+            print(f"\n🧹 Cleaned up temporary script")
+
+def main():
+    """Main function"""
+    print("\n" + "="*70)
+    print("SafeLink - Visualization Generator")
+    print("="*70)
+    print("\nThis script will:")
+    print("  1. Read the Jupyter notebook")
+    print("  2. Extract and execute code cells")
+    print("  3. Generate all visualizations")
+    print("  4. Save images to models/ folder\n")
+    
+    input("Press Enter to continue...")
+    
+    success = convert_and_run_notebook()
+    
+    if success:
+        print("\n" + "="*70)
+        print("✅ Complete!")
+        print("="*70)
+        print("\nUse these visualizations in your presentation!")
+    else:
+        print("\n" + "="*70)
+        print("⚠️  Some errors occurred")
+        print("="*70)
+        print("\nTry running the Jupyter notebook manually:")
+        print("  jupyter notebook notebooks/SafeLink_EDA_and_Results.ipynb")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n\n⚠️  Interrupted by user\n")
+    except Exception as e:
+        print(f"\n❌ Error: {str(e)}\n")
