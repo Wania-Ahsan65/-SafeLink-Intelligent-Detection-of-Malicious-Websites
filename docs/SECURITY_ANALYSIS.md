@@ -105,7 +105,7 @@ The duplicates mean a small part of the test set was effectively seen during tra
 - **Evasion:** because attackers control the page, they can tune the features the model trusts (use HTTPS, avoid insecure forms, keep external links low) to slip under the decision boundary. The redundancy found in 2.4 helps, but it is not a defence.
 - **Poisoning:** if the model is retrained on newly collected data, an attacker who can submit labelled samples could shift it. Retraining data needs provenance and review.
 - **Concept drift:** the dataset is a static snapshot, while phishing techniques change continuously. Performance on tomorrow's attacks will be lower than 98%, so the model needs periodic retraining and monitoring.
-- **Dataset realism:** a balanced 50/50 dataset is not what real traffic looks like, where phishing is rare. At low prevalence, even 1.6% false positives produce many more false alarms than true detections. Precision in deployment will be much lower than in this evaluation.
+- **Dataset realism:** a balanced 50/50 dataset is not what real traffic looks like, where phishing is rare. At low prevalence, even 1.7% false positives produce many more false alarms than true detections. Precision in deployment will be much lower than in this evaluation.
 - **Single split:** all numbers come from one 80/20 split with one random seed.
 
 ## 6. Lessons learned
